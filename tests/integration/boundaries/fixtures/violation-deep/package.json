@@ -1,0 +1,9 @@
+{
+  "name": "@fixture/violation-deep",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@open-platform/errors": "workspace:*"
+  }
+}

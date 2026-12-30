@@ -1,0 +1,26 @@
+# Workspace packages are listed per directory level (explicit, no "packages/*").
+# Globs for directories that do not exist yet are intentional: each milestone
+# creates its directory when it has content, and the package is picked up
+# without touching this file.
+packages:
+  - apps/*
+  - packages/shared/*
+  - packages/core/*
+  - packages/contracts/*
+  - packages/sdk/*
+  - plugins/*
+  - workers/*
+  - tests/*
+
+# Single source of truth for tool versions shared by several packages.
+# Packages reference them as "catalog:" so versions cannot drift apart.
+catalog:
+  '@types/node': 26.6.12
+  eslint: 10.17.0
+  typescript: 6.0.3
+  vitest: 5.1.2
+
+# Fail `pnpm install` (instead of only warning) when the Node.js or pnpm version does not
+# satisfy "engines" in package.json. Note: pnpm checks this at install time only, not on
+# `pnpm run`; CI also pins Node through .nvmrc.
+engineStrict: true
