@@ -1,0 +1,35 @@
+{
+  "name": "@open-platform/root",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Open Platform Ecosystem monorepo root. Not published.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=26.15.1 <27",
+    "pnpm": ">=12.31.0 <13"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint && pnpm run lint:root",
+    "lint:root": "eslint eslint.config.js",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "eslint-plugin-import-x": "4.20.5",
+    "prettier": "3.10.3",
+    "turbo": "2.11.18",
+    "typescript": "catalog:",
+    "typescript-eslint": "8.79.0",
+    "vite": "8.4.6",
+    "vitest": "catalog:"
+  }
+}
