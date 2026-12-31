@@ -1,0 +1,52 @@
+# Recorded output. Server: PostgreSQL 17.12 (embedded-postgres 17.12.0-beta.19 Linux x64 binaries; psql client 16.16).
+# NOT the official postgres:17 Docker image; rerun there to confirm (see ../README.md).
+SERVER PostgreSQL 17.12 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+PROBE C01-01 PASS - superuser reads all tenants without any tenant context (RLS bypassed) (expected 3, got 3)
+PROBE C01-02 PASS - role with BYPASSRLS reads all tenants without tenant context (expected 3, got 3)
+PROBE C01-03 PASS - table owner bypasses RLS when the table is not FORCEd (expected 2, got 2)
+PROBE C01-04 PASS - table owner is subject to RLS when the table is FORCEd (no context => 0 rows) (expected 0, got 0)
+PROBE ROLE-01 PASS - startup check reports no violations for the runtime role (got {})
+PROBE ROLE-02 PASS - runtime role cannot create objects in schema core or public
+PROBE ROLE-03 PASS - runtime role cannot run DDL (expected 42501, got 42501: permission denied for schema core)
+PROBE ROLE-04 PASS - runtime role cannot disable RLS (not the table owner) (expected 42501, got 42501: must be owner of table projects)
+PROBE ROLE-05 PASS - runtime role cannot SET ROLE to the owner role (expected 42501, got 42501: permission denied to set role "op_probe_migrator")
+PROBE GUC-01 PASS - in a fresh session the unset tenant setting reads as NULL
+PROBE RLS-01 PASS - no tenant context => no rows visible (expected 0, got 0)
+PROBE RLS-02 PASS - context = org A => only org A projects are visible (expected 2, got 2)
+PROBE RLS-03 PASS - context = org A => no foreign-tenant row is ever returned (expected 0, got 0)
+PROBE RLS-04 PASS - cross-tenant INSERT is rejected by WITH CHECK (expected 42501, got 42501: new row violates row-level security policy for table "projects")
+PROBE RLS-05 PASS - cross-tenant UPDATE affects 0 rows (expected 0 rows, got 0)
+PROBE RLS-06 PASS - moving a row to another tenant is rejected by WITH CHECK (expected 42501, got 42501: new row violates row-level security policy for table "projects")
+PROBE RLS-07 PASS - cross-tenant DELETE affects 0 rows (expected 0 rows, got 0)
+PROBE RLS-08 PASS - same-tenant INSERT succeeds
+PROBE RLS-09 PASS - SET row_security = off makes the query fail instead of bypassing RLS (expected 42501, got 42501: query would be affected by row-level security policy for table "projects")
+PROBE GUC-02 PASS - after a transaction-local set_config the setting reads back as the empty string, not NULL
+PROBE GUC-03 PASS - a policy that casts the setting directly to uuid raises 22P02 once the setting is '' (expected 22P02, got 22P02: invalid input syntax for type uuid: "")
+PROBE GUC-04 PASS - the NULLIF-guarded policy fails closed (0 rows) instead of raising (expected 0, got 0)
+PROBE GUC-05 PASS - a SESSION-level setting survives into later transactions on the same connection (leak risk; forbidden by ADR-001) (expected 2, got 2)
+PROBE GUC-06 PASS - after DISCARD ALL the leaked context is gone (ADR-001 does not rely on this; it uses transaction-local settings only) (expected 0, got 0)
+PROBE GUC-07 PASS - a transaction-local setting does not leak into the next transaction (expected 0, got 0)
+PROBE AUD-01 PASS - audit INSERT in the active tenant succeeds
+PROBE AUD-02 PASS - audit INSERT for another tenant is rejected (expected 42501, got 42501: new row violates row-level security policy for table "audit_logs")
+PROBE AUD-03 PASS - audit UPDATE is denied (no UPDATE privilege) (expected 42501, got 42501: permission denied for table audit_logs)
+PROBE AUD-04 PASS - audit DELETE is denied (no DELETE privilege) (expected 42501, got 42501: permission denied for table audit_logs)
+PROBE AUD-05 PASS - audit TRUNCATE is denied (no TRUNCATE privilege) (expected 42501, got 42501: permission denied for table audit_logs)
+PROBE AUD-06 PASS - audit SELECT shows only the active tenant (the org B seed row is invisible) (expected 1, got 1)
+PROBE ORG-01 PASS - an organization can be created when the active organization equals its new id (expected 1 rows, got 1)
+PROBE ORG-02 PASS - an organization cannot be created under a different active organization (expected 42501, got 42501: new row violates row-level security policy for table "organizations")
+PROBE ORG-03 PASS - the creator membership can be inserted in the same transaction
+PROBE MEM-01 PASS - user context u1 (no active org) sees exactly u1's own memberships (expected 2, got 2)
+PROBE MEM-02 PASS - user context u1 sees exactly the organizations u1 belongs to (expected 2, got 2)
+PROBE MEM-03 PASS - user context alone exposes no tenant data (expected 0, got 0)
+PROBE MEM-04 PASS - user context u2 sees only the organization u2 belongs to (expected 1, got 1)
+PROBE MEM-05 PASS - own membership in another organization is readable but not deletable from a different active org (expected 0 rows, got 0)
+PROBE LIM-01 PASS - LIMITATION: u2 is NOT a member of org A, yet context org A still exposes org A rows; the API must verify membership before setting the context (expected 2, got 2)
+PROBE REC-01 PASS - mutually referencing policies raise "infinite recursion detected in policy" (expected 42P17, got 42P17: infinite recursion detected in policy for relation "rec_a")
+PROBE START-01 PASS - startup check flags a runtime role that is a member of another role (got {has_role_memberships})
+PROBE START-02 PASS - a member of the owner role can SET ROLE, drop FORCE and read all tenants (why memberships are forbidden) (expected 3, got 3)
+PROBE START-03 PASS - startup check flags BYPASSRLS (got {rolbypassrls})
+PROBE START-04 PASS - startup check flags a runtime role that owns tables (got {owns_objects})
+PROBE START-05 PASS - startup check flags a superuser (got {rolsuper,rolbypassrls,rolcreaterole,rolcreatedb,rolreplication})
+PROBE INV-01 PASS - invariant query reports exactly the non-FORCE table and the unprotected tenant table (got {core.projects_noforce,core.unprotected_tenant})
+PROBE INV-02 PASS - invariant query is clean after FORCE RLS and a policy are added (got {})
+--- probe-001-tenancy-rls.sql: 48 passed, 0 failed

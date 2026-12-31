@@ -1,0 +1,21 @@
+# Weekly routine version updates. This file is NOT a vulnerability gate.
+#
+# GitHub documents version-update support for pnpm 11 and 12, but states that Dependabot alerts and security
+# updates are not created for dependencies managed with those versions. How Dependabot handles this
+# repository's pnpm 12 lockfile and exact version pins is NOT VERIFIED until observed on GitHub.
+# CI's `pnpm audit` step is the only vulnerability gate (see SECURITY.md).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: 'chore(deps)'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: 'ci(deps)'

@@ -1,0 +1,37 @@
+# Recorded output. Server: PostgreSQL 17.12 (embedded-postgres 17.12.0-beta.19 Linux x64 binaries; psql client 16.16).
+# NOT the official postgres:17 Docker image; rerun there to confirm (see ../README.md).
+SERVER PostgreSQL 17.12 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+PROBE VER-01 PASS - a published version's manifest cannot be changed, even by the owner (expected 23000, got 23000: plugin_versions rows are immutable)
+PROBE VER-02 PASS - a published version's artifact digest cannot be changed (expected 23000, got 23000: plugin_versions rows are immutable)
+PROBE VER-03 PASS - a published version cannot be deleted (expected 23000, got 23000: plugin_versions rows cannot be deleted)
+PROBE VER-04 PASS - a malformed artifact digest is rejected by CHECK (expected 23514, got 23514: new row for relation "plugin_versions" violates check constraint "plugin_versions_artifact_digest_check")
+PROBE VER-05 PASS - the same (plugin, version) cannot be published twice (expected 23505, got 23505: duplicate key value violates unique constraint "plugin_versions_plugin_id_version_key")
+PROBE VER-06 PASS - a version can be yanked (expected 1 rows, got 1)
+PROBE VER-07 PASS - a yanked version cannot be restored (expected 23000, got 23000: a yanked version cannot be restored or re-yanked)
+PROBE CAT-01 PASS - the catalog is readable without any tenant context (global, not tenant-owned) (expected 4, got 4)
+PROBE CAT-02 PASS - the runtime role cannot publish plugins (expected 42501, got 42501: permission denied for table plugins)
+PROBE CAT-03 PASS - the runtime role cannot modify versions (expected 42501, got 42501: permission denied for table plugin_versions)
+PROBE CAT-04 PASS - the runtime role cannot delete versions (expected 42501, got 42501: permission denied for table plugin_versions)
+PROBE INS-01 PASS - org A cannot see org B's installation (expected 0, got 0)
+PROBE INS-02 PASS - org A can install the same global catalog version that org B already installed (no cross-tenant coupling) (expected 1 rows, got 1)
+PROBE INS-03 PASS - a new installation starts in state installed (expected 1, got 1)
+PROBE INS-04 PASS - a second installation of the same plugin in one organization is rejected (UNIQUE organization_id, plugin_id) (expected 23505, got 23505: duplicate key value violates unique constraint "plugin_installations_organization_id_plugin_id_key")
+PROBE INS-05 PASS - a version that belongs to a different plugin is rejected (composite FK plugin_version_id, plugin_id) (expected 23503, got 23503: insert or update on table "plugin_installations" violates foreign key constraint "plugin_installations_plugin_version_id_plugin_id_fkey")
+PROBE INS-06 PASS - an unknown state is rejected by CHECK (expected 23514, got 23514: new row for relation "plugin_installations" violates check constraint "plugin_installations_state_check")
+PROBE INS-07 PASS - installing on behalf of another organization is rejected by RLS WITH CHECK (expected 42501, got 42501: new row violates row-level security policy for table "plugin_installations")
+PROBE INS-08 PASS - a state change in the active tenant succeeds (expected 1 rows, got 1)
+PROBE INS-09 PASS - LIMITATION: the database does not enforce state TRANSITIONS (enabled -> installed is accepted); the service layer and its tests own the state machine (expected 1 rows, got 1)
+PROBE FK-01 PASS - HOLE: with a simple FK, org A can attach a grant to org B's installation; RLS does not stop the FK check
+PROBE FK-02 PASS - with the composite FK (installation_id, organization_id), the same cross-tenant reference is rejected (expected 23503, got 23503: insert or update on table "plugin_permission_grants" violates foreign key constraint "plugin_permission_grants_installation_id_organization_id_fkey")
+PROBE FK-03 PASS - writing a child row under another organization's id is rejected by RLS WITH CHECK (expected 42501, got 42501: new row violates row-level security policy for table "plugin_permission_grants")
+PROBE FK-04 PASS - a non-existent installation id gives the SAME error as another tenant's id, so the FK is not an existence oracle (expected 23503, got 23503: insert or update on table "plugin_permission_grants" violates foreign key constraint "plugin_permission_grants_installation_id_organization_id_fkey")
+PROBE FK-05 PASS - a grant on the tenant's own installation succeeds
+PROBE UNI-01 PASS - the uninstall audit record is written in the same transaction
+PROBE UNI-02 PASS - uninstall deletes the installation (expected 1 rows, got 1)
+PROBE UNI-03 PASS - the installation's grants are removed by the cascade (expected 0, got 0)
+PROBE UNI-04 PASS - the audit record survives the uninstall (no FK from audit_logs) (expected 1, got 1)
+PROBE FK-06 PASS - HOLE (consequence): org B cannot delete its own installation because org A's naive child row references it (expected 23503, got 23503: update or delete on table "plugin_installations" violates foreign key constraint "plugin_grants_naive_installation_id_fkey" on table "plugin_grants_naive")
+PROBE UNI-05 PASS - with tenant-pinned FKs only, org B can uninstall regardless of what org A installed from the same catalog version (expected 1 rows, got 1)
+PROBE INV-03 PASS - FK invariant reports exactly the simple FK between tenant tables (got {core.plugin_grants_naive.plugin_grants_naive_installation_id_fkey})
+PROBE INV-04 PASS - FK invariant is clean once only composite tenant FKs remain (got {})
+--- probe-004-plugin-catalog.sql: 33 passed, 0 failed
