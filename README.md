@@ -74,8 +74,8 @@ package in isolation. Turborepo does this automatically for the root scripts.
   own codes. Uniqueness of domain codes across modules is a naming convention (module-name prefix), not
   enforced by tooling yet. `@open-platform/errors` does not map error codes to HTTP statuses; that belongs
   to the API layer.
-- ADR-001, ADR-004, ADR-005 and ADR-007 are **Proposed**, not Accepted, and nothing they describe is
-  implemented. Their PostgreSQL probes ran on a non-Docker PostgreSQL 17.12 build, not the official
+- ADR-001, ADR-004, ADR-005 and ADR-007 are **Accepted** (2026-12-31) as design decisions, but nothing they
+  describe is implemented. Their PostgreSQL probes ran on a non-Docker PostgreSQL 17.12 build, not the official
   `postgres:17` image (re-running on it is an M3 acceptance item); see [`docs/architecture/adr/evidence`](docs/architecture/adr/evidence/README.md).
 - `.github/dependabot.yml` is prepared for weekly version updates but has not been observed running.
   GitHub does not create Dependabot alerts or security updates for pnpm 11/12 dependencies, so Dependabot

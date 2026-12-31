@@ -1,7 +1,8 @@
 # ADR-004: Plugin catalog, installation and cross-tenant constraints
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-31
+- Accepted: 2026-12-31
 - Gate: must be Accepted before M8 (Plugin Registry) writes any plugin table
 - Evidence: [probe-004](evidence/probe-004-plugin-catalog.sql), recorded in [results](evidence/results/pg-17.12-probe-004.out.txt)
 
