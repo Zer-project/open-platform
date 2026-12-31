@@ -2,21 +2,23 @@
 
 An open-source, modular platform with federated extensions, hybrid deployment, and community governance.
 
-> **Status: pre-alpha, repository foundation only (FE-001).**
+> **Status: pre-alpha, repository foundation (FE-001) plus architecture decision records (FE-002).**
 > There is no application, API, database, or plugin runtime yet. This repository currently contains the
-> monorepo toolchain, one small shared package, and automated checks that enforce module boundaries.
+> monorepo toolchain, one small shared package, automated checks that enforce module boundaries, and
+> architecture decision records with SQL evidence.
 > Nothing here is ready to run in production, and no platform feature should be assumed to exist.
 
 ## What exists today
 
-| Path                       | Purpose                                                                                   |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `packages/shared/errors`   | `@open-platform/errors`: stable error codes, `AppError`, and the standard error envelope. |
-| `tests/integration`        | Cross-package tests. Currently: proof that the module boundary rules actually fire.       |
-| `eslint.config.js`         | Shared lint rules, including module boundary enforcement.                                 |
-| `tsconfig.base.json`       | Strict TypeScript baseline inherited by every package.                                    |
-| `turbo.json`               | Turborepo task graph (`build`, `typecheck`, `lint`, `test`).                              |
-| `.github/workflows/ci.yml` | CI definition. See "Known limitations": it has not yet been run on GitHub.                |
+| Path                       | Purpose                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `packages/shared/errors`   | `@open-platform/errors`: stable error codes, `AppError`, and the standard error envelope.  |
+| `tests/integration`        | Cross-package tests: module boundary enforcement, and ADR structure/index/evidence checks. |
+| `docs/architecture/adr`    | Architecture decision records, index, template, and repeatable PostgreSQL probes.          |
+| `eslint.config.js`         | Shared lint rules, including module boundary enforcement.                                  |
+| `tsconfig.base.json`       | Strict TypeScript baseline inherited by every package.                                     |
+| `turbo.json`               | Turborepo task graph (`build`, `typecheck`, `lint`, `test`).                               |
+| `.github/workflows/ci.yml` | CI definition. See "Known limitations": it has not yet been run on GitHub.                 |
 
 Directories described in the architecture blueprint (`apps/`, `plugins/`, `workers/`, `database/`, ...) are
 created by later milestones, when they have real content.
@@ -72,14 +74,22 @@ package in isolation. Turborepo does this automatically for the root scripts.
   own codes. Uniqueness of domain codes across modules is a naming convention (module-name prefix), not
   enforced by tooling yet. `@open-platform/errors` does not map error codes to HTTP statuses; that belongs
   to the API layer.
-- `CONTRIBUTING.md`, `SECURITY.md`, `GOVERNANCE.md`, Changesets, and ADRs are not written yet.
+- ADR-001, ADR-004, ADR-005 and ADR-007 are **Proposed**, not Accepted, and nothing they describe is
+  implemented. Their PostgreSQL probes ran on a non-Docker PostgreSQL 17.12 build, not the official
+  `postgres:17` image (re-running on it is an M3 acceptance item); see [`docs/architecture/adr/evidence`](docs/architecture/adr/evidence/README.md).
+- `.github/dependabot.yml` is prepared for weekly version updates but has not been observed running.
+  GitHub does not create Dependabot alerts or security updates for pnpm 11/12 dependencies, so Dependabot
+  is not a vulnerability gate here: `pnpm audit` in CI is the only one (see `SECURITY.md`).
+- `GOVERNANCE.md`, `CODE_OF_CONDUCT.md`, and Changesets are not written yet. ADR-002, ADR-003 and ADR-006
+  are planned (see the ADR index).
 
-### Operational TODO for the Project Owner (GitHub settings, not configurable from this repository)
+### GitHub settings (not configurable from this repository)
 
-- Enable Dependabot security updates and weekly routine dependency updates (version updates also need a
-  `.github/dependabot.yml`, which is not part of FE-001).
-- Enable secret scanning and push protection.
-- Configure branch protection on `main` (require the CI check and pull-request review).
+- Reported enabled by the Project Owner on 2026-12-31 (not verifiable from this repository): Private
+  Vulnerability Reporting, dependency graph, Dependabot alerts and security updates, and branch protection
+  on `main` (pull request and CI required, deletions restricted, force-push blocked). Note that Dependabot
+  alerts and security updates do not cover pnpm 11/12 dependencies (see above).
+- Still open: secret scanning and push protection (may depend on the account plan).
 
 ## License
 
