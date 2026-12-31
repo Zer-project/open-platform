@@ -1,7 +1,8 @@
 # ADR-001: Tenancy, database roles and Row-Level Security
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-31
+- Accepted: 2026-12-31
 - Gate: must be Accepted before M2 (Backend Infrastructure) writes any database service or role, and before any M3 migration
 - Evidence: [probe-001](evidence/probe-001-tenancy-rls.sql), recorded in [results](evidence/results/pg-17.12-probe-001.out.txt)
 

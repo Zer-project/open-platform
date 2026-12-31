@@ -1,7 +1,8 @@
 # ADR-005: Plugin runtime for v0.1.0 is metadata-only
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-31
+- Accepted: 2026-12-31
 - Gate: must be Accepted before M10 (Plugin Lifecycle) and before M11 (SDK) define any contract
 - Evidence: none (this ADR constrains scope; it makes no PostgreSQL behavioural claim)
 

@@ -1,7 +1,8 @@
 # ADR-007: Active organization and tenant source in the API contract
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-31
+- Accepted: 2026-12-31
 - Gate: must be Accepted before M5 (first organization-scoped route)
 - Evidence: none for the contract itself; the database side is covered by [ADR-001](adr-001-tenancy-database-roles-rls.md) (`LIM-01` shows why server-side verification is required)
 

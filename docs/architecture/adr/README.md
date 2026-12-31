@@ -29,10 +29,10 @@ Accepted rule on every `pnpm test`.
 
 | ADR                                                    | Title                                                     | Status   | Gate       |
 | ------------------------------------------------------ | --------------------------------------------------------- | -------- | ---------- |
-| [ADR-001](adr-001-tenancy-database-roles-rls.md)       | Tenancy, database roles and Row-Level Security            | Proposed | before M2  |
-| [ADR-004](adr-004-plugin-catalog-installation.md)      | Plugin catalog, installation and cross-tenant constraints | Proposed | before M8  |
-| [ADR-005](adr-005-plugin-runtime-mvp-metadata-only.md) | Plugin runtime for v0.1.0 is metadata-only                | Proposed | before M10 |
-| [ADR-007](adr-007-active-organization-api-contract.md) | Active organization and tenant source in the API contract | Proposed | before M5  |
+| [ADR-001](adr-001-tenancy-database-roles-rls.md)       | Tenancy, database roles and Row-Level Security            | Accepted | before M2  |
+| [ADR-004](adr-004-plugin-catalog-installation.md)      | Plugin catalog, installation and cross-tenant constraints | Accepted | before M8  |
+| [ADR-005](adr-005-plugin-runtime-mvp-metadata-only.md) | Plugin runtime for v0.1.0 is metadata-only                | Accepted | before M10 |
+| [ADR-007](adr-007-active-organization-api-contract.md) | Active organization and tenant source in the API contract | Accepted | before M5  |
 
 ## Not yet written (planned)
 
