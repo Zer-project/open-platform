@@ -22,7 +22,7 @@ export const FILE_PATTERN = /^adr-(\d{3})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 
 /** Probe ids look like `RLS-03` or `C01-02`; ADRs cite them as evidence. */
 const PROBE_ID_PATTERN =
-  /\b(?:C01|ROLE|GUC|RLS|AUD|ORG|MEM|LIM|REC|START|INV|VER|CAT|INS|FK|UNI)-\d{2}\b/g;
+  /\b(?:C01|ROLE|GUC|RLS|AUD|ORG|MEM|LIM|REC|START|INV|VER|CAT|INS|FK|UNI|PWD)-\d{2}\b/g;
 
 export interface ParsedAdr {
   readonly file: string;
@@ -240,4 +240,203 @@ export function relativeLinks(text: string): string[] {
     }
   }
   return targets;
+}
+
+// ---------------------------------------------------------------------------------------------
+// ADR-003 structured content (identity: password hashing and sessions)
+// ---------------------------------------------------------------------------------------------
+
+const FENCE = '`'.repeat(3);
+
+export const PASSWORD_IMPLEMENTATIONS = ['node-builtin', 'npm-argon2'] as const;
+export const SAME_SITE_VALUES = ['Lax', 'Strict'] as const;
+export const CSRF_MODES = ['token', 'origin-check'] as const;
+export const CORS_MODES = ['same-origin-only', 'allowlist'] as const;
+
+export const REQUIRED_KNOWN_LIMITATIONS = [
+  'KL-TOKENS',
+  'KL-OIDC',
+  'KL-ENUM',
+  'KL-MFA',
+  'KL-RATELIMIT',
+  'KL-REGISTRATION',
+] as const;
+
+export const REQUIRED_NEGATIVE_TESTS = [
+  'NT-LOGIN-WRONG-PASSWORD',
+  'NT-SESSION-EXPIRED',
+  'NT-SESSION-REVOKED',
+  'NT-CSRF',
+  'NT-RATE-LIMIT',
+  'NT-ENUM-LOGIN',
+  'NT-COOKIE-ATTRS',
+  'NT-LOG-REDACTION',
+  'NT-MALFORMED-HASH',
+  'NT-NO-SYNC-HASH',
+] as const;
+
+/** The `key: value` lines of a fenced block whose info string is `name`, or undefined. */
+export function fencedKeyValues(text: string, name: string): Map<string, string> | undefined {
+  const match = new RegExp(`^${FENCE}${name}\n([\\s\\S]*?)\n${FENCE}$`, 'm').exec(text);
+  if (match?.[1] === undefined) {
+    return undefined;
+  }
+  const values = new Map<string, string>();
+  for (const line of match[1].split('\n')) {
+    const pair = /^([a-z_]+): (.*)$/.exec(line);
+    if (pair?.[1] !== undefined && pair[2] !== undefined) {
+      values.set(pair[1], pair[2].trim());
+    }
+  }
+  return values;
+}
+
+const PHC_EXAMPLE = /^\$argon2id\$v=19\$m=(\d+),t=(\d+),p=(\d+)\$[A-Za-z0-9+/]+\$[A-Za-z0-9+/]+$/;
+
+/**
+ * The `password-storage` block must match what the probe recorded, and the built-in
+ * implementation is allowed only when the recorded stability observation says Stable.
+ */
+export function validatePasswordStorage(
+  file: string,
+  text: string,
+  recordedResults: string,
+): string[] {
+  const block = fencedKeyValues(text, 'password-storage');
+  if (block === undefined) {
+    return [`${file}: missing a "password-storage" block`];
+  }
+  const problems: string[] = [];
+  const get = (key: string): string => block.get(key) ?? '';
+
+  if (get('algorithm') !== 'argon2id') {
+    problems.push(`${file}: password-storage algorithm must be argon2id`);
+  }
+  if (get('encoding') !== 'phc') {
+    problems.push(`${file}: password-storage encoding must be phc`);
+  }
+  if (get('hashing_api') !== 'async') {
+    problems.push(
+      `${file}: password-storage hashing_api must be async (no sync hashing in server code)`,
+    );
+  }
+  const implementation = get('implementation');
+  if (!(PASSWORD_IMPLEMENTATIONS as readonly string[]).includes(implementation)) {
+    problems.push(
+      `${file}: password-storage implementation must be one of ${PASSWORD_IMPLEMENTATIONS.join(', ')}`,
+    );
+  }
+
+  const params =
+    /^OBSERVATION PARAMS memory_kib=(\d+) passes=(\d+) parallelism=(\d+) tag_length=\d+$/m.exec(
+      recordedResults,
+    );
+  if (params?.[1] === undefined || params[2] === undefined || params[3] === undefined) {
+    problems.push(`${file}: the recorded results have no "OBSERVATION PARAMS" line`);
+  } else {
+    const recorded = { memory_kib: params[1], passes: params[2], parallelism: params[3] };
+    for (const [key, value] of Object.entries(recorded)) {
+      if (get(key) !== value) {
+        problems.push(
+          `${file}: password-storage ${key} is "${get(key)}" but the probe recorded ${value}`,
+        );
+      }
+    }
+    const example = PHC_EXAMPLE.exec(get('example'));
+    if (example === null) {
+      problems.push(`${file}: password-storage example is not an Argon2id PHC string`);
+    } else if (
+      example[1] !== recorded.memory_kib ||
+      example[2] !== recorded.passes ||
+      example[3] !== recorded.parallelism
+    ) {
+      problems.push(`${file}: password-storage example parameters differ from the recorded ones`);
+    }
+  }
+
+  const stability =
+    /^OBSERVATION STABILITY .*source=(\S+) .*retrieved=(\S+) .*effective=(\S+)$/m.exec(
+      recordedResults,
+    );
+  if (stability?.[1] === undefined || stability[2] === undefined || stability[3] === undefined) {
+    problems.push(
+      `${file}: the recorded results have no "OBSERVATION STABILITY" line with source, retrieved and effective`,
+    );
+  } else if (implementation === 'node-builtin' && stability[3] !== 'Stable') {
+    problems.push(
+      `${file}: node-builtin is allowed only when the recorded stability is Stable (got ${stability[3]})`,
+    );
+  }
+
+  return problems;
+}
+
+/** The `cookie-and-csrf` block must pick allowed values; origin-check needs a stated rationale. */
+export function validateCookieAndCsrf(file: string, text: string): string[] {
+  const block = fencedKeyValues(text, 'cookie-and-csrf');
+  if (block === undefined) {
+    return [`${file}: missing a "cookie-and-csrf" block`];
+  }
+  const problems: string[] = [];
+  const get = (key: string): string => block.get(key) ?? '';
+
+  if (!(SAME_SITE_VALUES as readonly string[]).includes(get('same_site'))) {
+    problems.push(
+      `${file}: cookie-and-csrf same_site must be one of ${SAME_SITE_VALUES.join(', ')}`,
+    );
+  }
+  if (get('secure') !== 'true') {
+    problems.push(`${file}: cookie-and-csrf secure must be true`);
+  }
+  if (get('http_only') !== 'true') {
+    problems.push(`${file}: cookie-and-csrf http_only must be true`);
+  }
+  if (!(CSRF_MODES as readonly string[]).includes(get('csrf'))) {
+    problems.push(`${file}: cookie-and-csrf csrf must be one of ${CSRF_MODES.join(', ')}`);
+  }
+  if (!(CORS_MODES as readonly string[]).includes(get('cors'))) {
+    problems.push(`${file}: cookie-and-csrf cors must be one of ${CORS_MODES.join(', ')}`);
+  }
+  if (get('csrf') === 'origin-check' && get('csrf_rationale') === '') {
+    problems.push(`${file}: cookie-and-csrf csrf_rationale is required when csrf is origin-check`);
+  }
+  return problems;
+}
+
+/** Presence checks only: the `Known limitations` section must name every required limitation. */
+export function validateKnownLimitations(file: string, text: string): string[] {
+  const section = parseAdr(file, text).sections.get('Known limitations');
+  if (section === undefined) {
+    return [`${file}: missing a "Known limitations" section`];
+  }
+  const problems: string[] = [];
+  for (const id of REQUIRED_KNOWN_LIMITATIONS) {
+    if (!section.includes(id)) {
+      problems.push(`${file}: Known limitations does not mention ${id}`);
+    }
+  }
+  const registration = section.split('\n').find((line) => line.includes('KL-REGISTRATION')) ?? '';
+  if (!registration.includes('REGISTRATION_ENABLED=false')) {
+    problems.push(
+      `${file}: KL-REGISTRATION must tell public deployments to set REGISTRATION_ENABLED=false`,
+    );
+  }
+  return problems;
+}
+
+/** Presence checks only: Verification must list every required negative-test id. */
+export function validateNegativeTestIds(file: string, text: string): string[] {
+  const section = parseAdr(file, text).sections.get('Verification') ?? '';
+  return REQUIRED_NEGATIVE_TESTS.filter((id) => !section.includes(id)).map(
+    (id) => `${file}: Verification does not list ${id}`,
+  );
+}
+
+export function validateIdentityAdr(file: string, text: string, recordedResults: string): string[] {
+  return [
+    ...validatePasswordStorage(file, text, recordedResults),
+    ...validateCookieAndCsrf(file, text),
+    ...validateKnownLimitations(file, text),
+    ...validateNegativeTestIds(file, text),
+  ];
 }
