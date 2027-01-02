@@ -1,7 +1,8 @@
 # ADR-002: Module boundaries and the module matrix
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2027-01-01
+- Accepted: 2027-01-02
 - Gate: must be Accepted before M2 (Backend Infrastructure) writes any API server code or creates any `packages/core/*` package, and before M3 (Database Foundation)
 - Evidence: [adr-002-module-matrix.json](adr-002-module-matrix.json), checked by `tests/integration/adr/module-matrix.test.ts`; the import-boundary lint rules are proven by the fixtures in `tests/integration/boundaries/`. No database probe is needed: this ADR makes no PostgreSQL behaviour claim.
 

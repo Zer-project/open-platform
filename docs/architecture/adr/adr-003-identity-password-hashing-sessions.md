@@ -1,7 +1,8 @@
 # ADR-003: Identity: password hashing, sessions and request-forgery defence
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2027-01-01
+- Accepted: 2027-01-02
 - Gate: must be Accepted before M2 (Backend Infrastructure) fixes CORS, security headers, log redaction and the OpenAPI security scheme, and before M4 (Identity and Authentication) implements any authentication code
 - Evidence: [probe-003-password-hashing.mjs](evidence/probe-003-password-hashing.mjs), recorded in [node-26.15.1-probe-003.out.txt](evidence/results/node-26.15.1-probe-003.out.txt) (`PWD-01` to `PWD-08`)
 
