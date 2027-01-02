@@ -81,7 +81,8 @@ package in isolation. Turborepo does this automatically for the root scripts.
   GitHub does not create Dependabot alerts or security updates for pnpm 11/12 dependencies, so Dependabot
   is not a vulnerability gate here: `pnpm audit` in CI is the only one (see `SECURITY.md`).
 - `GOVERNANCE.md`, `CODE_OF_CONDUCT.md`, and Changesets are not written yet. ADR-002 (module boundaries) and
-  ADR-003 (identity) are **Proposed**, not Accepted; ADR-006 is deferred (see the ADR index).
+  ADR-003 (identity) are **Accepted** (2027-01-02) as design decisions, but nothing they describe is
+  implemented; ADR-006 is deferred (see the ADR index).
 
 ### GitHub settings (not configurable from this repository)
 

@@ -30,7 +30,7 @@ features exist (see `docs/architecture/adr/`). At the moment the repository cont
 reports will concern the build and CI configuration or the accuracy of the documented design.
 
 Plugin runtime isolation is **not** a v0.1.0 feature: version 0.1.0 is designed to execute no plugin code
-at all ([ADR-005](docs/architecture/adr/adr-005-plugin-runtime-mvp-metadata-only.md), currently Proposed).
+at all ([ADR-005](docs/architecture/adr/adr-005-plugin-runtime-mvp-metadata-only.md), Accepted 2026-12-31).
 Permissions are declared, not enforced, until a runtime exists.
 
 ## What not to send
