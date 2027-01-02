@@ -80,8 +80,8 @@ package in isolation. Turborepo does this automatically for the root scripts.
 - `.github/dependabot.yml` is prepared for weekly version updates but has not been observed running.
   GitHub does not create Dependabot alerts or security updates for pnpm 11/12 dependencies, so Dependabot
   is not a vulnerability gate here: `pnpm audit` in CI is the only one (see `SECURITY.md`).
-- `GOVERNANCE.md`, `CODE_OF_CONDUCT.md`, and Changesets are not written yet. ADR-002, ADR-003 and ADR-006
-  are planned (see the ADR index).
+- `GOVERNANCE.md`, `CODE_OF_CONDUCT.md`, and Changesets are not written yet. ADR-002 (module boundaries) and
+  ADR-003 (identity) are **Proposed**, not Accepted; ADR-006 is deferred (see the ADR index).
 
 ### GitHub settings (not configurable from this repository)
 

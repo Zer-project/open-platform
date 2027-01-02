@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "adr": "ADR-002",
+  "modules": [
+    {
+      "id": "api-gateway",
+      "name": "API Gateway",
+      "status": "mvp",
+      "kind": "app",
+      "package": "apps/api",
+      "package_name": "@open-platform/api",
+      "milestone": "M2",
+      "responsibility": "HTTP transport, route declaration, request validation, cookie and CSRF handling, tenant resolution, composition root that wires the modules together.",
+      "tables": [],
+      "depends_on": [
+        "identity",
+        "tenancy",
+        "authorization",
+        "registry",
+        "plugin-manager",
+        "audit",
+        "shared-errors",
+        "shared-logging",
+        "shared-database",
+        "contracts-api"
+      ],
+      "forbidden_dependents": [
+        "identity",
+        "tenancy",
+        "authorization",
+        "registry",
+        "plugin-manager",
+        "audit",
+        "workflow-engine",
+        "policy-engine",
+        "event-dispatcher"
+      ],
+      "forbidden_external": []
+    },
+    {
+      "id": "identity",
+      "name": "Identity Service",
+      "status": "mvp",
+      "kind": "core",
+      "package": "packages/core/identity",
+      "package_name": "@open-platform/identity",
+      "milestone": "M4",
+      "responsibility": "Users, credentials, password hashing, sessions. Authenticates a request to a user id; knows nothing about organizations.",
+      "tables": ["users", "user_sessions"],
+      "depends_on": ["audit", "shared-database", "shared-errors"],
+      "forbidden_dependents": ["tenancy", "authorization", "registry", "plugin-manager", "audit"],
+      "forbidden_external": ["fastify"]
+    },
+    {
+      "id": "tenancy",
+      "name": "Tenancy (organizations and memberships)",
+      "status": "mvp",
+      "kind": "core",
+      "package": "packages/core/tenancy",
+      "package_name": "@open-platform/tenancy",
+      "milestone": "M5",
+      "responsibility": "Organizations, memberships, membership verification. Returns the caller's role in an organization; does not decide what the role may do.",
+      "tables": ["organizations", "memberships"],
+      "depends_on": ["audit", "shared-database", "shared-errors"],
+      "forbidden_dependents": ["identity", "authorization", "registry", "plugin-manager", "audit"],
+      "forbidden_external": ["fastify"]
+    },
+    {
+      "id": "authorization",
+      "name": "Authorization",
+      "status": "mvp",
+      "kind": "core",
+      "package": "packages/core/authorization",
+      "package_name": "@open-platform/authorization",
+      "milestone": "M6",
+      "responsibility": "Pure role and permission decisions (role, action, resource) to allow or deny. No I/O, no database, no HTTP.",
+      "tables": [],
+      "depends_on": ["shared-errors"],
+      "forbidden_dependents": ["identity", "tenancy", "registry", "plugin-manager", "audit"],
+      "forbidden_external": ["drizzle-orm", "pg", "postgres", "fastify"]
+    },
+    {
+      "id": "registry",
+      "name": "Resource Registry",
+      "status": "mvp",
+      "kind": "core",
+      "package": "packages/core/registry",
+      "package_name": "@open-platform/registry",
+      "milestone": "M7",
+      "responsibility": "Projects (tenant-owned) and the global plugin catalog (plugins, plugin_versions). Catalog rows are written by the platform only (ADR-004).",
+      "tables": ["projects", "plugins", "plugin_versions"],
+      "depends_on": ["audit", "shared-database", "shared-errors"],
+      "forbidden_dependents": ["identity", "tenancy", "authorization", "audit"],
+      "forbidden_external": ["fastify"]
+    },
+    {
+      "id": "plugin-manager",
+      "name": "Plugin Manager",
+      "status": "mvp",
+      "kind": "core",
+      "package": "packages/core/plugin-manager",
+      "package_name": "@open-platform/plugin-manager",
+      "milestone": "M10",
+      "responsibility": "Per-organization plugin installation lifecycle, permission grants and configuration. Metadata only in v0.1.0 (ADR-005): no plugin code is loaded or run.",
+      "tables": ["plugin_installations", "plugin_permission_grants", "plugin_configs"],
+      "depends_on": [
+        "registry",
+        "audit",
+        "shared-database",
+        "shared-errors",
+        "contracts-plugin-spec"
+      ],
+      "forbidden_dependents": ["identity", "tenancy", "authorization", "registry", "audit"],
+      "forbidden_external": ["fastify"]
+    },
+    {
+      "id": "audit",
+      "name": "Audit Service",
+      "status": "mvp",
+      "kind": "core",
+      "package": "packages/core/audit",
+      "package_name": "@open-platform/audit",
+      "milestone": "M3",
+      "responsibility": "Append-only audit log writer and reader. A leaf among core modules: it depends on no other core module.",
+      "tables": ["audit_logs"],
+      "depends_on": ["shared-database", "shared-errors"],
+      "forbidden_dependents": ["authorization"],
+      "forbidden_external": ["fastify"]
+    },
+    {
+      "id": "workflow-engine",
+      "name": "Workflow Engine",
+      "status": "planned",
+      "kind": "core",
+      "package": null,
+      "package_name": null,
+      "milestone": null,
+      "responsibility": "Planned, not in v0.1.0. Intended boundary: orchestrates steps through event-dispatcher and policy-engine ports.",
+      "tables": [],
+      "depends_on": ["event-dispatcher", "policy-engine", "shared-database", "shared-errors"],
+      "forbidden_dependents": [
+        "identity",
+        "tenancy",
+        "authorization",
+        "registry",
+        "plugin-manager",
+        "audit"
+      ],
+      "forbidden_external": ["fastify"]
+    },
+    {
+      "id": "policy-engine",
+      "name": "Policy Engine",
+      "status": "planned",
+      "kind": "core",
+      "package": null,
+      "package_name": null,
+      "milestone": null,
+      "responsibility": "Planned, not in v0.1.0. Intended boundary: evaluates declarative policies; pure, like authorization.",
+      "tables": [],
+      "depends_on": ["shared-errors"],
+      "forbidden_dependents": [
+        "identity",
+        "tenancy",
+        "authorization",
+        "registry",
+        "plugin-manager",
+        "audit"
+      ],
+      "forbidden_external": ["fastify"]
+    },
+    {
+      "id": "event-dispatcher",
+      "name": "Event Dispatcher",
+      "status": "planned",
+      "kind": "core",
+      "package": null,
+      "package_name": null,
+      "milestone": null,
+      "responsibility": "Planned, not in v0.1.0 (ADR-006 deferred). Intended boundary: domain events and transactional outbox delivery.",
+      "tables": [],
+      "depends_on": ["shared-database", "shared-errors"],
+      "forbidden_dependents": [
+        "identity",
+        "tenancy",
+        "authorization",
+        "registry",
+        "plugin-manager",
+        "audit"
+      ],
+      "forbidden_external": ["fastify"]
+    }
+  ],
+  "infrastructure": [
+    {
+      "id": "shared-errors",
+      "name": "Shared errors",
+      "status": "mvp",
+      "package": "packages/shared/errors",
+      "package_name": "@open-platform/errors",
+      "milestone": "M1",
+      "depends_on": []
+    },
+    {
+      "id": "shared-logging",
+      "name": "Shared logging",
+      "status": "mvp",
+      "package": "packages/shared/logging",
+      "package_name": "@open-platform/logging",
+      "milestone": "M2",
+      "depends_on": []
+    },
+    {
+      "id": "shared-database",
+      "name": "Shared database access and tenant-context wrapper",
+      "status": "mvp",
+      "package": "packages/shared/database",
+      "package_name": "@open-platform/database",
+      "milestone": "M3",
+      "depends_on": ["shared-errors"]
+    },
+    {
+      "id": "contracts-api",
+      "name": "API contracts (schemas and OpenAPI)",
+      "status": "mvp",
+      "package": "packages/contracts/api",
+      "package_name": "@open-platform/contracts-api",
+      "milestone": "M2",
+      "depends_on": []
+    },
+    {
+      "id": "contracts-plugin-spec",
+      "name": "Plugin manifest specification",
+      "status": "mvp",
+      "package": "packages/contracts/plugin-spec",
+      "package_name": "@open-platform/contracts-plugin-spec",
+      "milestone": "M9",
+      "depends_on": []
+    }
+  ]
+}

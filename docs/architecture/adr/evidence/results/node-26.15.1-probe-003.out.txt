@@ -1,0 +1,19 @@
+# Recorded output of probe-003-password-hashing.mjs. Runtime: Node.js v26.15.1 (linux x64), run 2027-01-01 in the implementation sandbox.
+# Offline script; the sync API appears here only as a reference value and in PWD-08 (ADR-003 S-1). Timing lines are one-off observations, NOT baselines.
+# The STABILITY line is a manual observation (docs v26.14.0, pinned runtime is v26.15.1); see ADR-003.
+OBSERVATION NODE version=v26.15.1
+OBSERVATION PARAMS memory_kib=19456 passes=2 parallelism=1 tag_length=32
+OBSERVATION STABILITY source=https://nodejs.org/download/release/v26.14.0/docs/api/crypto.html retrieved=2027-01-01 doc_version=v26.14.0 function_marker=none module_marker=Stability:2-Stable effective=Stable
+PROBE PWD-01 PASS - crypto.argon2 and crypto.argon2Sync exist on Node v26.15.1
+PROBE PWD-02 PASS - argon2id with m=19456 KiB, t=2, p=1 returns 32 bytes
+OBSERVATION TIMING single_async_call_ms=27.8 (one-off, not a baseline)
+PROBE PWD-03 PASS - same inputs give the same tag; a different password or salt gives a different tag
+PROBE PWD-04 PASS - PHC string has the documented shape; correct password verifies, wrong password does not
+OBSERVATION EXAMPLE_HASH $argon2id$v=19$m=19456,t=2,p=1$5O+wlT8v7c9xLwZjjlhsvQ$b37Ih7UvfooWcAiXGlQWLEvhDDPn7v4dUtIQAUrw1tM
+PROBE PWD-05 PASS - 22 malformed or out-of-bounds stored hashes are rejected without throwing
+PROBE PWD-06 PASS - RFC 9106 section 5.3 Argon2id test vector (version 19) matches for async and sync APIs
+PROBE PWD-07 PASS - hashes differing from the target in exactly one parameter still verify and are flagged for rehash; a current hash is not
+OBSERVATION EVENT_LOOP sync_elapsed_ms=29.2 sync_max_tick_gap_ms=29.4 sync_ticks=1
+OBSERVATION EVENT_LOOP async4_elapsed_ms=57.6 async4_max_tick_gap_ms=8.2 async4_ticks=48
+PROBE PWD-08 PASS - sync call blocks timer ticks for its whole duration; 4 concurrent async calls let ticks run
+OBSERVATION SUMMARY failures=0

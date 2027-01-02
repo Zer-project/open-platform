@@ -18,7 +18,11 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/architecture/adr/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/docs/architecture/adr/**",
+        "$TURBO_ROOT$/docs/roadmap/**"
+      ],
       "outputs": []
     }
   }
